@@ -76,7 +76,6 @@ def call_gemini(contents: list) -> dict:
                 return json.loads(response.read())
         except urllib.error.HTTPError as error:
             detail = error.read().decode()
-            # 429, 500, and 503 mean the service is busy, so waiting and retrying can help.
             if error.code in {429, 500, 503} and attempt < 2:
                 last_error = f"Gemini error {error.code}"
                 time.sleep(5)

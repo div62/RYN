@@ -1,16 +1,18 @@
 ﻿import json
-import os
 import time
 import urllib.error
 import urllib.request
-from config import GEMINI_MODEL, GEMINI_URL
+from config import GEMINI_MODEL, GEMINI_URL, get_api_key
 from tools.apps import open_app
 from tools.files import read_file
 from tools.git_tools import git_status
 MAX_STEPS = 4
 SYSTEM_PROMPT = (
-    "You are a laptop assistant. Use the provided tools to do what the user asks. "
-    "If no tool fits, answer briefly in plain text."
+    "You are RYN, a laptop assistant. Your only abilities are: opening apps "
+    "(vscode, notepad, explorer), reading text files inside the project folder, "
+    "and showing git status. When asked what you can do, name only these three. "
+    "Never claim other abilities or describe planned features. "
+    "Keep answers to one to three sentences unless the user asks for more detail."
 )
 TOOL_DECLARATIONS = [
     {
@@ -52,17 +54,13 @@ def run_tool(name: str, args: dict) -> str:
         return f"Missing argument: {missing}"
     return f"Unknown tool: {name}"
 def call_gemini(contents: list) -> dict:
-    api_key = os.environ.get("GEMINI_API_KEY")
-    if not api_key:
-        raise RuntimeError("GEMINI_API_KEY is not set in this PowerShell window.")
-
+    api_key = get_api_key()
     body = {
         "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
         "contents": contents,
         "tools": TOOL_DECLARATIONS,
     }
     data = json.dumps(body).encode("utf-8")
-
     last_error = None
     for attempt in range(3):
         request = urllib.request.Request(
@@ -76,6 +74,7 @@ def call_gemini(contents: list) -> dict:
                 return json.loads(response.read())
         except urllib.error.HTTPError as error:
             detail = error.read().decode()
+            # Busy-server errors often clear up on their own, so wait and retry.
             if error.code in {429, 500, 503} and attempt < 2:
                 last_error = f"Gemini error {error.code}"
                 time.sleep(5)
@@ -85,7 +84,9 @@ def call_gemini(contents: list) -> dict:
             last_error = error
             time.sleep(2)
 
-    raise RuntimeError(f"Gemini is still unavailable after 3 tries ({last_error}). Try again in a few minutes.")
+    raise RuntimeError(
+        f"Could not reach Gemini after 3 tries ({last_error}). Check your internet and try again."
+    )
 def run_agent(request: str) -> str:
     contents = [{"role": "user", "parts": [{"text": request}]}]
     for _ in range(MAX_STEPS):
@@ -95,7 +96,6 @@ def run_agent(request: str) -> str:
             return "Gemini returned no answer. The request may have been blocked."
         model_turn = candidates[0]["content"]
         contents.append(model_turn)
-
         calls = [part["functionCall"] for part in model_turn["parts"] if "functionCall" in part]
         if not calls:
             return "".join(part.get("text", "") for part in model_turn["parts"]).strip()

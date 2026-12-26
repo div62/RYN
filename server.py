@@ -1,6 +1,7 @@
 import hmac
 import logging
 import secrets
+from contextlib import asynccontextmanager
 from pathlib import Path
 from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
@@ -9,7 +10,6 @@ from llm import run_agent
 from safety import setup_logging
 TOKEN_FILE = Path.home() / ".agent" / "server_token.txt"
 MAX_REQUEST_CHARS = 1000
-app = FastAPI(title="agent backend")
 TOKEN = ""
 def load_or_create_token() -> str:
     if TOKEN_FILE.is_file():
@@ -18,6 +18,21 @@ def load_or_create_token() -> str:
     token = secrets.token_urlsafe(32)
     TOKEN_FILE.write_text(token, encoding="utf-8")
     return token
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Runs on every start, with "python server.py" or "uvicorn server:app"."""
+    global TOKEN
+    setup_logging()
+    get_api_key()
+    TOKEN = load_or_create_token()
+    print(f"Server token is saved in: {TOKEN_FILE}")
+    print("Open that file to copy the token into your phone app. Keep it private.")
+    yield
+
+
+app = FastAPI(title="agent backend", lifespan=lifespan)
+
+
 class AskRequest(BaseModel):
     request: str = Field(min_length=1, max_length=MAX_REQUEST_CHARS)
 class AskResponse(BaseModel):
@@ -39,9 +54,4 @@ def ask(body: AskRequest) -> AskResponse:
 
 if __name__ == "__main__":
     import uvicorn
-    setup_logging()
-    get_api_key()  
-    TOKEN = load_or_create_token()
-    print(f"Server token is saved in: {TOKEN_FILE}")
-    print("Open that file to copy the token into your phone app. Keep it private.")
     uvicorn.run(app, host="0.0.0.0", port=8000)

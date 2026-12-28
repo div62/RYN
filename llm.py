@@ -9,9 +9,10 @@ from tools.git_tools import git_status
 MAX_STEPS = 4
 SYSTEM_PROMPT = (
     "You are RYN, a laptop assistant. Your only abilities are: opening apps "
-    "(vscode, notepad, explorer), reading text files inside the project folder, "
+    "installed on this laptop, reading text files inside the project folder, "
     "and showing git status. When asked what you can do, name only these three. "
     "Never claim other abilities or describe planned features. "
+    "If several apps match, ask the user which one. "
     "Keep answers to one to three sentences unless the user asks for more detail."
 )
 TOOL_DECLARATIONS = [
@@ -19,7 +20,7 @@ TOOL_DECLARATIONS = [
         "functionDeclarations": [
             {
                 "name": "open_app",
-                "description": "Open a program on the laptop. Known names: vscode, notepad, explorer.",
+                "description": "Open any app from this laptop's Start menu, by its name.",
                 "parameters": {
                     "type": "OBJECT",
                     "properties": {"name": {"type": "STRING", "description": "App name"}},
@@ -74,7 +75,6 @@ def call_gemini(contents: list) -> dict:
                 return json.loads(response.read())
         except urllib.error.HTTPError as error:
             detail = error.read().decode()
-            # Busy-server errors often clear up on their own, so wait and retry.
             if error.code in {429, 500, 503} and attempt < 2:
                 last_error = f"Gemini error {error.code}"
                 time.sleep(5)

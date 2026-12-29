@@ -1,4 +1,5 @@
-﻿import json
+﻿import functools
+import json
 import subprocess
 ALIASES = {
     "vscode": "visual studio code",
@@ -6,6 +7,7 @@ ALIASES = {
     "explorer": "file explorer",
     "chrome": "google chrome",
 }
+@functools.lru_cache(maxsize=1)
 def list_apps() -> list:
     """Ask Windows for the apps in the Start menu of this laptop."""
     command = (

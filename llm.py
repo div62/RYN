@@ -1,16 +1,17 @@
-﻿import json
+import json
 import time
 import urllib.error
 import urllib.request
 from config import GEMINI_MODEL, GEMINI_URL, get_api_key
 from tools.apps import open_app
+from tools.open_files import open_file
 from tools.files import read_file
 from tools.git_tools import git_status
 MAX_STEPS = 4
 SYSTEM_PROMPT = (
     "You are RYN, a laptop assistant. Your only abilities are: opening apps "
-    "installed on this laptop, reading text files inside the project folder, "
-    "and showing git status. When asked what you can do, name only these three. "
+    "installed on this laptop, opening files and folders, reading text files inside the project folder, "
+    "and showing git status. When asked what you can do, name only these. "
     "Never claim other abilities or describe planned features. "
     "If several apps match, ask the user which one. "
     "Keep answers to one to three sentences unless the user asks for more detail."
@@ -37,6 +38,15 @@ TOOL_DECLARATIONS = [
                 },
             },
             {
+                "name": "open_file",
+                "description": "Find a file or folder by name and open it on the laptop screen.",
+                "parameters": {
+                    "type": "OBJECT",
+                    "properties": {"name": {"type": "STRING", "description": "Words from the file name"}},
+                    "required": ["name"],
+                },
+            },
+            {
                 "name": "git_status",
                 "description": "Show which files in the project have changed since the last commit.",
             },
@@ -47,6 +57,8 @@ def run_tool(name: str, args: dict) -> str:
     try:
         if name == "open_app":
             return open_app(args["name"])
+        if name == "open_file":
+            return open_file(args["name"])
         if name == "read_file":
             return read_file(args["path"])
         if name == "git_status":

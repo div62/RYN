@@ -286,13 +286,18 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: black,
-        title: const Text('R Y N',
+        title: const Text('RYN~',
             style: TextStyle(color: cream, letterSpacing: 4)),
         actions: [
           IconButton(
               tooltip: 'Settings',
               onPressed: settings,
               icon: const Icon(Icons.settings_outlined)),
+          IconButton(
+              tooltip: 'Clear chat',
+              icon: const Icon(Icons.delete_outline),
+              onPressed: () => setState(() => chat.clear()),
+              ),      
         ],
       ),
       body: SafeArea(

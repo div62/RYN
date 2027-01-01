@@ -1,4 +1,4 @@
-﻿import 'dart:convert';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -156,21 +156,90 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget logo(double size) =>
-      CustomPaint(size: Size(size, size * 0.7), painter: StarLogo());
+      Image.asset('assets/logo.png', width: size);
+
+  Widget card(IconData icon, String title, String command) => SizedBox(
+        width: 150,
+        child: Material(
+          color: panel,
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
+              side: const BorderSide(color: Color(0x33D9CCC2))),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(18),
+            onTap: () => send(command),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(icon, color: cream),
+                  const SizedBox(height: 10),
+                  Text(title, style: const TextStyle(color: cream)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
 
   Widget welcome() {
-    return Center(
-      child: SingleChildScrollView(
-        child: Column(
-          children: [
-            logo(230),
-            const SizedBox(height: 28),
-            const Text('Hello, Divyansha',
-                style: TextStyle(color: cream, fontSize: 30)),
-            const SizedBox(height: 8),
-            const Text('What would you like RYN to do today?',
-                style: TextStyle(color: grey, fontSize: 15)),
-          ],
+    final hour = DateTime.now().hour;
+    final greeting = hour < 12
+        ? 'Good morning'
+        : hour < 17
+            ? 'Good afternoon'
+            : 'Good evening';
+    return Container(
+      width: double.infinity,
+      decoration: const BoxDecoration(
+        gradient: RadialGradient(
+          center: Alignment(0, -0.5),
+          radius: 0.9,
+          colors: [Color(0xFF2B2623), black],
+        ),
+      ),
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  logo(220),
+                  const Positioned(
+                      right: 0,
+                      bottom: 0,
+                      child: Icon(Icons.auto_awesome, color: cream, size: 18)),
+                  const Positioned(
+                      left: 6,
+                      top: 6,
+                      child: Icon(Icons.auto_awesome, color: grey, size: 12)),
+                ],
+              ),
+              const SizedBox(height: 24),
+              Text('$greeting,',
+                  style: const TextStyle(color: grey, fontSize: 18)),
+              const Text('Divyansha',
+                  style: TextStyle(
+                      color: cream, fontSize: 34, fontWeight: FontWeight.w300)),
+              const SizedBox(height: 24),
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                alignment: WrapAlignment.center,
+                children: [
+                  card(Icons.code, 'Start coding', 'open VS Code'),
+                  card(Icons.folder_outlined, 'My downloads',
+                      'open Downloads folder'),
+                  card(Icons.commit, 'Project status', 'show git status'),
+                  card(Icons.calculate_outlined, 'Calculator',
+                      'open calculator'),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -1,11 +1,13 @@
-
+﻿
 # RYN
 
 A laptop assistant written in Python. It uses Gemini function calling, has a FastAPI backend and a Flutter phone app (in `mobile_app/`).
 
 ## What it can do
 
-- Open VS Code, Notepad or File Explorer
+- Open any app from the Start menu
+- Open documents, media files and folders by name
+- Use it away from home with Tailscale
 - Read text files inside the project folder (`.env` files are blocked)
 - Show the project's git status
 

@@ -186,10 +186,10 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget welcome() {
     final hour = DateTime.now().hour;
     final greeting = hour < 12
-        ? 'Good morning'
+        ? 'Morninggg🌞'
         : hour < 17
             ? 'Good afternoon'
-            : 'Good evening';
+            : 'chillin time';
     return Container(
       width: double.infinity,
       decoration: const BoxDecoration(
@@ -220,10 +220,10 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 24),
               Text('$greeting,',
-                  style: const TextStyle(color: grey, fontSize: 18)),
-              const Text('Divyansha',
+                  style: const TextStyle(color: grey, fontSize: 20)),
+              const Text('how can i help you?',
                   style: TextStyle(
-                      color: cream, fontSize: 34, fontWeight: FontWeight.w300)),
+                      color: cream, fontSize: 30, fontWeight: FontWeight.w300)),
               const SizedBox(height: 24),
               Wrap(
                 spacing: 12,

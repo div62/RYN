@@ -112,7 +112,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ? '${data['answer']}'
           : 'Error ${response.statusCode}: ${data['detail']}';
     } catch (error) {
-      answer = 'Could not reach the laptop. Check Settings and the server.';
+      answer = 'Error!,Check Settings or the server: $error';
     }
     if (!mounted) return;
     setState(() {
@@ -159,7 +159,7 @@ class _HomeScreenState extends State<HomeScreen> {
       Image.asset('assets/logo.png', width: size);
 
   Widget card(IconData icon, String title, String command) => SizedBox(
-        width: 150,
+        width: 105,
         child: Material(
           color: panel,
           shape: RoundedRectangleBorder(
@@ -224,14 +224,14 @@ class _HomeScreenState extends State<HomeScreen> {
               const Text('how can i help you?',
                   style: TextStyle(
                       color: cream, fontSize: 30, fontWeight: FontWeight.w300)),
-              const SizedBox(height: 24),
+              const SizedBox(height: 30),
               Wrap(
                 spacing: 12,
                 runSpacing: 12,
                 alignment: WrapAlignment.center,
                 children: [
                   card(Icons.settings_outlined, 'Settings', 'open Settings'),
-                  card(Icons.folder_outlined, 'My downloads',
+                  card(Icons.folder_open_outlined, 'Downloads',
                       'open Downloads folder'),
                   card(Icons.work_outline, 'LinkedIn', 'open LinkedIn'),
                   card(Icons.calculate_outlined, 'Calculator',
@@ -321,7 +321,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 controller: request,
                 onSubmitted: send,
                 decoration: InputDecoration(
-                  hintText: 'Ask RYN anything...',
+                  hintText: 'type your request...',
                   filled: true,
                   fillColor: panel,
                   border: OutlineInputBorder(

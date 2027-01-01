@@ -1,4 +1,4 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -230,12 +230,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 runSpacing: 12,
                 alignment: WrapAlignment.center,
                 children: [
-                  card(Icons.code, 'Start coding', 'open VS Code'),
+                  card(Icons.settings_outlined, 'Settings', 'open Settings'),
                   card(Icons.folder_outlined, 'My downloads',
                       'open Downloads folder'),
-                  card(Icons.commit, 'Project status', 'show git status'),
+                  card(Icons.work_outline, 'LinkedIn', 'open LinkedIn'),
                   card(Icons.calculate_outlined, 'Calculator',
                       'open calculator'),
+                  card(Icons.chat, 'WhatsApp', 'open WhatsApp'),
+                  card(Icons.music_note, 'Spotify', 'open Spotify'),
                 ],
               ),
             ],
@@ -334,3 +336,4 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 }
+
